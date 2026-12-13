@@ -22,7 +22,8 @@ public static class DI
 
         services.AddTransient<PasswordRepository>();
         services.AddSingleton(_=> new Configurator()
-            .SetFolder(path)
+            .SetConfigFolder(path)
+            .SetReadSecretKeyFunc(ReadSecretKeyFunc)
             .Build());
         services.AddTransient<IClipboardService, SimpleClipboard>();
 
@@ -32,5 +33,9 @@ public static class DI
         services.AddTransient<LoginingViewModel>();
         services.AddTransient<AddSiteViewModel>();
         services.AddTransient<SitesListViewModel>();
+    }
+    private static byte[] ReadSecretKeyFunc(string path)
+    {
+        return new byte[0];
     }
 }

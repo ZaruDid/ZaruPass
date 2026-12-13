@@ -1,4 +1,5 @@
-﻿using Avalonia.Platform.Storage;
+﻿using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,14 +31,23 @@ partial class ConfigurationViewModel : ViewModelBase
         _serviceProvider = serviceProvider;
         _configurator = configurator;
     }
-
-
     public async void Configure(string pincode)
     {
-        _configurator.SetSaveFunction(SaveBytes)
+        string path = string.Empty;
+        if (_directory is IStorageBookmarkItem bookmarkItem)
+        {
+            path = await bookmarkItem.SaveBookmarkAsync();
+        }
+        else
+        {
+            path = _directory.Path.LocalPath;
+        }
+        path = Path.Combine(path, "File");
+
+        _configurator.SetSaveSecreatKeyFunc(SaveBytes)
             .SetSecretkey(_secretKey)
             .SetConfigFile(new Config{
-                Path = Path.Combine(_directory.Path.LocalPath,"File"),
+                Path = path,
                 ConfigKey = _secretKeyForConfig,
                 Pincode = pincode
             });

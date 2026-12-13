@@ -21,7 +21,7 @@ public partial class ConfigurationView : UserControl
         {
             var topLevel = TopLevel.GetTopLevel(this);
 
-            var files = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions());
+            var files = await topLevel.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false });
 
             vm.Directory = files.FirstOrDefault();
         }
