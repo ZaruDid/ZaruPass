@@ -6,9 +6,9 @@ namespace ZaruPass.Core.DataBase
     public class PasswordRepository
     {
         private MyContext _context;
-        public PasswordRepository()
+        public PasswordRepository(string path = "")
         {
-            _context = new MyContext();
+            _context = new MyContext(path);
             _context.Database.EnsureCreated();
         }
 

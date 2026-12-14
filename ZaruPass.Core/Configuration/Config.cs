@@ -1,14 +1,8 @@
-﻿using System.Text.Json.Serialization;
-
-namespace ZaruPass.Core.Configuration;
+﻿namespace ZaruPass.Core.Configuration;
 
 public class Config
 {
-    [JsonIgnore]
-    public string Path { get; set; }
-    public byte[] PathBytes { get; set; }
-    public string ConfigKey { get; set; }
-    [JsonIgnore]
+    public string PathDataBase { get; set; }
     public string Pincode { get; set; }
-    public byte[] PincodeBytes { get; set; }
+    public string ConfigSecretKey { get; set; }
 }

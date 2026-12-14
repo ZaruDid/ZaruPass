@@ -4,8 +4,10 @@ namespace ZaruPass.Core.DataBase.Migrations;
 
 public partial class MyContext : DbContext
 {
-    public MyContext()
-    {;
+    private string _path = "";
+    public MyContext(string path= "")
+    {
+        _path = path;
     }
 
     public MyContext(DbContextOptions<MyContext> options)
@@ -17,7 +19,7 @@ public partial class MyContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite($"Data Source={Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ZaruPass" ,"db.db")}");
+        optionsBuilder.UseSqlite($"Data Source={Path.Combine(_path,"db.db")}");
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -11,23 +11,24 @@ public class Configurator
     public Config Config { get; private set; } = new Config();
     private Action<string, byte[]> _saveSecretKey = File.WriteAllBytes;
     private Func<string, byte[]> _readSecretKey = File.ReadAllBytes;
+    private string _secretKeyPath = "";
     public Configurator Build()
     {
+        _secretKeyPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ZaruPass", "File");
         if (HasConfig())
         {
             var configText = File.ReadAllText(Path.Combine(_folder, _configName));
-            Config = JsonSerializer.Deserialize<Config>(configText) ?? new Config();
+            var configJson = JsonSerializer.Deserialize<ConfigJson>(configText) ?? new ConfigJson();
 
-            Config.Path = Crypt.Encoder.Decode(Config.PathBytes, Config.ConfigKey);
-            Config.PathBytes = new byte[0];
+            Config.PathDataBase = Crypt.Encoder.Decode(configJson.PathDataBaseBytes, configJson.ConfigSecretKey);
+            Config.ConfigSecretKey = configJson.ConfigSecretKey;
 
-            if (Config.PincodeBytes != null)
+            if (configJson.PincodeBytes != null)
             {
-                Config.Pincode = Crypt.Encoder.Decode(Config.PincodeBytes, Config.ConfigKey);
-                Config.PincodeBytes = new byte[0];
+                Config.Pincode = Crypt.Encoder.Decode(configJson.PincodeBytes, configJson.ConfigSecretKey);
             }
         }
-        else if(!string.IsNullOrEmpty(_secretKey) && !string.IsNullOrEmpty(Config.ConfigKey) && !string.IsNullOrEmpty(Config.Path))
+        else if(!string.IsNullOrEmpty(_secretKey) && !string.IsNullOrEmpty(Config.ConfigSecretKey) && !string.IsNullOrEmpty(Config.PathDataBase))
         {
             SaveConfig();
             SaveSecrectKey();
@@ -66,14 +67,18 @@ public class Configurator
     }
     public string GetSecretKey()
     {
-        string key = Crypt.Encoder.Decode(_readSecretKey(Config.Path), Config.ConfigKey); 
+        string key = Crypt.Encoder.Decode(_readSecretKey(_secretKeyPath), Config.ConfigSecretKey); 
         return key;
     }
     private void SaveConfig()
     {
-        Config.PathBytes = Crypt.Encoder.Encode(Config.Path, Config.ConfigKey);
-        if (Config.Pincode is not null) Config.PincodeBytes = Crypt.Encoder.Encode(Config.Pincode, Config.ConfigKey);
-        var configJsonString = JsonSerializer.Serialize(Config, new JsonSerializerOptions() { WriteIndented = true });
+        var configJson = new ConfigJson()
+        {
+            PathDataBaseBytes = Crypt.Encoder.Encode(Config.PathDataBase, Config.ConfigSecretKey),
+            ConfigSecretKey = Config.ConfigSecretKey
+        };
+        if (Config.Pincode is not null) configJson.PincodeBytes = Crypt.Encoder.Encode(Config.Pincode, Config.ConfigSecretKey);
+        var configJsonString = JsonSerializer.Serialize(configJson, new JsonSerializerOptions() { WriteIndented = true });
 
         Directory.CreateDirectory(Path.Combine(_folder));
         string filePath = Path.Combine(_folder, _configName);
@@ -82,7 +87,7 @@ public class Configurator
     }
     private void SaveSecrectKey()
     {
-        byte[] passwordBytes = Crypt.Encoder.Encode(_secretKey, Config.ConfigKey);
-        _saveSecretKey(Config.Path, passwordBytes);
+        byte[] passwordBytes = Crypt.Encoder.Encode(_secretKey, Config.ConfigSecretKey);
+        _saveSecretKey(_secretKeyPath, passwordBytes);
     }
 }

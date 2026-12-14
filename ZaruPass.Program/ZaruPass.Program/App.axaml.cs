@@ -1,12 +1,13 @@
 using Avalonia;
-using System.Linq;
-using Avalonia.Markup.Xaml;
-using ZaruPass.Program.Views;
-using Avalonia.Data.Core.Plugins;
-using ZaruPass.Program.ViewModels;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Data.Core.Plugins;
+using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.Linq;
+using ZaruPass.Program.ViewModels;
+using ZaruPass.Program.Views;
 
 namespace ZaruPass.Program
 {

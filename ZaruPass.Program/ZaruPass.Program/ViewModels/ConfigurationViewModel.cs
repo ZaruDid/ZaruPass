@@ -42,13 +42,11 @@ partial class ConfigurationViewModel : ViewModelBase
         {
             path = _directory.Path.LocalPath;
         }
-        path = Path.Combine(path, "File");
 
-        _configurator.SetSaveSecreatKeyFunc(SaveBytes)
-            .SetSecretkey(_secretKey)
+        _configurator.SetSecretkey(_secretKey)
             .SetConfigFile(new Config{
-                Path = path,
-                ConfigKey = _secretKeyForConfig,
+                PathDataBase = path,
+                ConfigSecretKey = _secretKeyForConfig,
                 Pincode = pincode
             });
         _configurator.Build();
